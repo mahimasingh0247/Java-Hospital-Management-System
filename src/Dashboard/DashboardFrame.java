@@ -1,11 +1,20 @@
 package Dashboard;
 
 import Login.BackgroundPanel;
+import Billing.BillingFrame;
+import Hospital.PatientUI;
+import Hospital.DoctorUI;
+import Hospital.AppointmentUI;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class DashboardFrame extends JFrame {
+
+    private DashboardContent content;
+    private boolean refreshWhenFocusReturns = false;
 
     public DashboardFrame() {
 
@@ -41,11 +50,11 @@ public class DashboardFrame extends JFrame {
 
         String[] menuItems = {
                 "Dashboard",
-                "Login",
                 "Patients",
                 "Doctors",
                 "Appointments",
-                "Billing"
+                "Billing",
+                "Login"
         };
 
         for (String item : menuItems) {
@@ -87,6 +96,66 @@ public class DashboardFrame extends JFrame {
                     dispose();
 
                     new Login.LoginFrame();
+                });
+            }
+
+            // Open Patient Management screen
+            if (item.equals("Patients")) {
+
+                button.addActionListener(e -> {
+
+                    PatientUI patientWindow = new PatientUI();
+
+                    patientWindow.setVisible(true);
+                });
+            }
+
+            // Open Doctor Management screen
+            if (item.equals("Doctors")) {
+
+                button.addActionListener(e -> {
+
+                    new DoctorUI();
+
+                });
+            }
+
+            // Open Appointment Management screen
+            if (item.equals("Appointments")) {
+                button.addActionListener(e -> {
+                    new AppointmentUI();
+                });
+            }
+
+            // Open Billing screen
+            if (item.equals("Billing")) {
+
+                button.addActionListener(e -> {
+
+                    JFrame billingWindow =
+                            new JFrame("Hospital Management - Billing");
+
+                    billingWindow.setDefaultCloseOperation(
+                            JFrame.DISPOSE_ON_CLOSE
+                    );
+
+                    // Use the same marble background
+                    BackgroundPanel billingBackground =
+                            new BackgroundPanel();
+
+                    billingBackground.setLayout(new BorderLayout());
+
+                    // Add Billing screen
+                    billingBackground.add(
+                            new BillingFrame(),
+                            BorderLayout.CENTER
+                    );
+
+                    billingWindow.setContentPane(billingBackground);
+
+                    billingWindow.setSize(1200, 750);
+                    billingWindow.setLocationRelativeTo(null);
+                    billingWindow.setVisible(true);
                 });
             }
 
@@ -141,13 +210,33 @@ public class DashboardFrame extends JFrame {
 
 
         // Main content area
-        DashboardContent content = new DashboardContent();
+        content = new DashboardContent();
 
         // Assemble the dashboard
         background.add(sidebar, BorderLayout.WEST);
         background.add(content, BorderLayout.CENTER);
 
         setContentPane(background);
+
+        // Refresh dashboard when returning from another window
+        addWindowFocusListener(new WindowAdapter() {
+
+            @Override
+            public void windowLostFocus(WindowEvent e) {
+                refreshWhenFocusReturns = true;
+            }
+
+            @Override
+            public void windowGainedFocus(WindowEvent e) {
+
+                if (refreshWhenFocusReturns) {
+
+                    content.refreshDashboard();
+
+                    refreshWhenFocusReturns = false;
+                }
+            }
+        });
 
         setVisible(true);
     }
